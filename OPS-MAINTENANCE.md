@@ -9,7 +9,7 @@ Who does what, with no person assigned by name:
 | Website owner (Candice) | Shopify page, iframe, forms, DNS, and any host she chooses. | Theme editor is enough for the iframe. Building or publishing this repo needs Node and git write. |
 | Repo editor | Run stage/publish scripts and merge to `main`. | Yes, or anyone comfortable with git and Node. After Candice has write access, this is her side, not Gordon’s. |
 
-There is no admin screen for publish. `ops/staging.json` is local and gitignored because it can contain customer data. Never commit it, and never paste order notes or consent text into chat or into `public/locations.json`.
+The place list can be edited in the browser once Candice finishes the one-time setup in [`EDITORS.md`](EDITORS.md). Until `public/feed-source.json` has that editor address, this file's publish steps and the committed snapshot are still what the live map uses. `ops/staging.json` is local and gitignored because it can contain customer data. Never commit it, and never paste order notes or consent text into chat or into `public/locations.json`.
 
 Gate for a public pin: `status` `approved`, `consent` true, `qualified` true, `public_facing` true, `visit_model` `walk_in` or `appointment`, and real coordinates. Blank coordinates are rejected. Staging `notes` are not published.
 

@@ -1,0 +1,4 @@
+# Copy to editor/.dev.vars for local wrangler dev only.
+# This email must also be in the editors table (the import script adds --editor).
+# Do not put this variable in the Cloudflare dashboard. It is ignored off localhost.
+LOCAL_EDITOR_EMAIL=you@example.com

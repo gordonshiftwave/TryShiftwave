@@ -3,7 +3,7 @@
 Public map for finding a nearby place to **try Shiftwave** — full-body pulsed pressure and guided breathwork. Search + MapLibre map; embeddable on [shiftwave.co](https://shiftwave.co/).
 
 **Website team:** see [`INTEGRATION.md`](INTEGRATION.md) for iframe / Shopify / `VITE_BASE` / locations JSON.  
-**Ops / Sales:** see [`OPS.md`](OPS.md) — tag `sw-business` / `sw-finder-exclude`, stage, Review owner (role) qualifies including `visit_model`, then publish. Do not hand-edit the public list. Do not assign review to Dani by default.
+**Ops / Sales:** see [`EDITORS.md`](EDITORS.md) for the place editor (sign in with email, add or hide a place). Shopify tagging is still in [`OPS.md`](OPS.md). Do not assign review to Dani by default.
 
 ## Live site
 
@@ -15,7 +15,7 @@ Pushes to `main` run `.github/workflows/deploy-pages.yml` (`npm ci`, `npm run bu
 
 If that URL 404s, the GitHub repo admin enables Pages once: **Settings → Pages → Build and deployment → Source: GitHub Actions**, then re-runs **Actions → Deploy GitHub Pages**. That is a one-time repo setting. Ongoing website embed, Shopify, DNS, and any other host are Candice’s. See [`CANDICE-HANDOFF.md`](CANDICE-HANDOFF.md).
 
-[`public/locations.json`](public/locations.json) is the **published** snapshot of qualified try-spots (historical source: the partner *Shiftwave Clinic & Commercial List*, “Can we send people there to Demo?” = YES). The standing intake path is a **system + named roles** — Shopify tagging → staging queue → Review owner (role) qualify → this file (or `VITE_LOCATIONS_URL`) — see [`OPS.md`](OPS.md) and [`INTEGRATION.md`](INTEGRATION.md). No Shopify in the client, no Google write access, no secrets. Do not assign review to Dani (or any one person) by default.
+[`public/locations.json`](public/locations.json) is the **published** snapshot of qualified try-spots (historical source: the partner *Shiftwave Clinic & Commercial List*, “Can we send people there to Demo?” = YES). It stays the live list until `public/feed-source.json` points at the location editor. The editor is a simple form with a separate email login for each person. Setup, cost, and how fast an edit reaches the map are in [`EDITORS.md`](EDITORS.md). No secrets go in the public page. The Google Sheet is not edited or deleted.
 
 > Live partner list. Only **qualified** public try-spots appear on the map (public-facing, demo consent, `visit_model` walk-in or appointment). Pins are still city and postal code (the sheet has no street-address column). Hours are public listing hours where found, otherwise **Hours unavailable**. Ambassadors, pop-ups, booking, and heat maps are out of scope here.
 

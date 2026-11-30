@@ -1,6 +1,6 @@
 # Integrating the Try Shiftwave finder on shiftwave.co
 
-This app is a **static** search + MapLibre map. Host the built files, or iframe a hosted copy. There is **no Google Maps API key**, **no Storepoint**, and no backend of our own. Partner pins come from JSON (or CSV) that you control.
+This app is a **static** search + MapLibre map. Host the built files, or iframe a hosted copy. There is **no Google Maps API key** and **no Storepoint**. Partner pins come from JSON (or CSV). An optional location editor (see [`EDITORS.md`](EDITORS.md)) can serve that JSON. The map page itself does not hold a secret.
 
 Only **approved** public try-spots belong in the feed. The UI still filters to rows marked qualified, public-facing, and demo-consenting, with `visit_model` of `walk_in` or `appointment` (`none` is never listed) — but the source of truth is the list you publish.
 
