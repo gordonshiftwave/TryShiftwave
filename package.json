@@ -10,6 +10,8 @@
     "ops:stage": "node scripts/stage-from-shopify-csv.mjs",
     "ops:stage:api": "node scripts/stage-from-shopify-api.mjs",
     "ops:publish": "node scripts/publish-approved.mjs",
+    "editor:dev": "wrangler dev --config editor/wrangler.jsonc --persist-to editor/.wrangler/state",
+    "editor:import": "node scripts/import-sheet-locations.mjs",
     "test": "node --test scripts/lib/*.test.mjs"
   },
   "dependencies": {
@@ -25,6 +27,7 @@
     "@vitejs/plugin-react": "^5.0.4",
     "tailwindcss": "^4.1.13",
     "typescript": "~5.9.2",
-    "vite": "^7.1.7"
+    "vite": "^7.1.7",
+    "wrangler": "^4.169.1"
   }
 }

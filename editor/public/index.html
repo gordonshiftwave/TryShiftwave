@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shiftwave places</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #3c3b3b;
+        --soft: #5c5b5b;
+        --line: #e8e4de;
+        --paper: #f7f4ef;
+        --white: #fff;
+        --black: #111;
+        --focus: #0b61cd;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: Montserrat, sans-serif;
+        font-weight: 500;
+        font-size: 16px;
+        line-height: 1.5;
+        letter-spacing: -0.005em;
+      }
+      header, main { width: min(880px, calc(100% - 32px)); margin: 0 auto; }
+      header { padding: 28px 0 8px; }
+      h1, h2 { font-weight: 600; line-height: 1.3; letter-spacing: 0; margin: 0; }
+      h1 { font-size: 1.7rem; }
+      h2 { font-size: 1.25rem; }
+      p { margin: 0.4rem 0; }
+      a { color: inherit; }
+      .who { color: var(--soft); font-size: 0.95rem; }
+      nav { display: flex; gap: 8px; margin: 16px 0; }
+      button, .nav-btn {
+        font: inherit;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--white);
+        color: var(--ink);
+        padding: 0.45rem 0.9rem;
+        cursor: pointer;
+      }
+      button.primary { background: var(--black); color: var(--white); border-color: var(--black); }
+      button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0 16px; }
+      input, select, textarea {
+        width: 100%;
+        font: inherit;
+        color: var(--ink);
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 0.65rem 0.75rem;
+      }
+      textarea { min-height: 6rem; resize: vertical; }
+      label { display: block; margin: 12px 0; }
+      label span { display: block; margin-bottom: 4px; }
+      .check { display: flex; gap: 8px; align-items: center; }
+      .check input { width: auto; }
+      .card, .place {
+        background: var(--white);
+        border-radius: 18px;
+        padding: 16px;
+        margin: 10px 0;
+      }
+      .place { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+      .place button { flex: none; }
+      .meta { color: var(--soft); font-size: 0.92rem; }
+      .status { font-weight: 600; }
+      .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+      .note { color: var(--soft); }
+      [hidden] { display: none !important; }
+      @media (max-width: 640px) {
+        .place { align-items: flex-start; flex-direction: column; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Shiftwave places</h1>
+      <p class="who" id="who">Loading...</p>
+      <nav>
+        <button type="button" class="nav-btn" id="tab-places">Places</button>
+        <button type="button" class="nav-btn" id="tab-people">People</button>
+      </nav>
+    </header>
+    <main>
+      <p id="banner" role="status" class="note"></p>
+
+      <section id="places">
+        <div class="toolbar">
+          <label style="flex: 1; margin: 0">
+            <span class="visually-hidden" style="position:absolute;left:-999px">Search places</span>
+            <input id="filter" type="search" placeholder="Search by name or city" />
+          </label>
+          <button type="button" class="primary" id="add">Add a place</button>
+        </div>
+        <div id="list"></div>
+      </section>
+
+      <section id="editor" hidden>
+        <h2 id="editor-title">Add a place</h2>
+        <form id="form">
+          <label><span>Name</span><input name="name" required /></label>
+          <label><span>Street</span><input name="street" autocomplete="street-address" /></label>
+          <label><span>City</span><input name="city" /></label>
+          <label><span>State or region</span><input name="state" /></label>
+          <label><span>Postal code</span><input name="zip" /></label>
+          <label><span>Country</span><input name="country" /></label>
+          <label><span>Phone</span><input name="phone" autocomplete="tel" /></label>
+          <label><span>Email</span><input name="email" type="email" /></label>
+          <label><span>Website</span><input name="website" /></label>
+          <label><span>Category</span><input name="category" /></label>
+          <label><span>Hours</span><input name="hours" /></label>
+          <label>
+            <span>How people visit</span>
+            <select name="visit_model">
+              <option value="none">Not listed</option>
+              <option value="walk_in">Walk in</option>
+              <option value="appointment">By appointment</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" name="qualified" /> <span>Qualified</span></label>
+          <label class="check"><input type="checkbox" name="public_facing" /> <span>Public facing</span></label>
+          <label class="check"><input type="checkbox" name="demo_consent" /> <span>Demo consent</span></label>
+          <label><span>Latitude</span><input name="lat" inputmode="decimal" /></label>
+          <label><span>Longitude</span><input name="lng" inputmode="decimal" /></label>
+          <p class="note">Look up fills the coordinates from the address. Check them before you save. Nothing is invented if the lookup fails.</p>
+          <div class="actions">
+            <button type="button" id="lookup">Look up coordinates</button>
+          </div>
+          <label><span>Internal notes</span><textarea name="notes"></textarea></label>
+          <p class="note">Notes stay in this editor. They are not shown on the public map.</p>
+          <label><span>Contact owner</span><input name="contact_owner" /></label>
+          <details>
+            <summary>Other details from the sheet</summary>
+            <label><span>Reached out</span><input name="reached_out" /></label>
+            <label><span>Onboarded</span><input name="onboarded" /></label>
+            <label><span>Membership</span><input name="membership" /></label>
+            <label><span>Lead source</span><input name="lead_source" /></label>
+            <label><span>Pro</span><input name="pro" /></label>
+          </details>
+          <p id="needs" class="note" role="status"></p>
+          <div class="actions">
+            <button type="submit" class="primary">Save</button>
+            <button type="button" id="approve">Approve for the map</button>
+            <button type="button" id="hide">Hide from the map</button>
+            <button type="button" id="back">Back to the list</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="people" hidden>
+        <h2>People who can edit</h2>
+        <p class="note">Each person signs in with their own email. They get a one-time code. No shared password.</p>
+        <form id="person-form" class="toolbar">
+          <label style="flex: 1; margin: 0">
+            <span class="visually-hidden" style="position:absolute;left:-999px">Email address</span>
+            <input name="email" type="email" required placeholder="name@example.com" />
+          </label>
+          <button type="submit" class="primary">Add this person</button>
+        </form>
+        <div id="person-list"></div>
+      </section>
+    </main>
+    <script>
+      const banner = document.querySelector('#banner')
+      const list = document.querySelector('#list')
+      const places = document.querySelector('#places')
+      const editor = document.querySelector('#editor')
+      const people = document.querySelector('#people')
+      const form = document.querySelector('#form')
+      const needs = document.querySelector('#needs')
+      let currentId = null
+      let rows = []
+
+      function say(text) {
+        banner.textContent = text || ''
+      }
+
+      async function api(path, options) {
+        const res = await fetch(path, {
+          headers: { 'Content-Type': 'application/json' },
+          ...options,
+        })
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok) throw new Error(data.error || 'That did not work.')
+        return data
+      }
+
+      function show(name) {
+        places.hidden = name !== 'places'
+        editor.hidden = name !== 'editor'
+        people.hidden = name !== 'people'
+      }
+
+      function fill(row) {
+        currentId = row?.id || null
+        document.querySelector('#editor-title').textContent = row ? 'Edit this place' : 'Add a place'
+        for (const el of form.elements) {
+          if (!el.name) continue
+          if (el.type === 'checkbox') el.checked = Boolean(row?.[el.name])
+          else el.value = row?.[el.name] ?? (el.name === 'visit_model' ? 'none' : '')
+        }
+        if (row?.lat == null) form.lat.value = ''
+        if (row?.lng == null) form.lng.value = ''
+        needs.textContent = row && row.map_label !== 'On the map'
+          ? `${row.map_label}. ${row.needs?.length ? 'Still needs ' + row.needs.join(', ') + '.' : ''}`
+          : ''
+      }
+
+      function bodyFromForm() {
+        const data = {}
+        for (const el of form.elements) {
+          if (!el.name) continue
+          data[el.name] = el.type === 'checkbox' ? el.checked : el.value
+        }
+        if (!data.lat) data.lat = null
+        if (!data.lng) data.lng = null
+        return data
+      }
+
+      function draw() {
+        const q = document.querySelector('#filter').value.trim().toLowerCase()
+        list.replaceChildren()
+        const shown = rows.filter((row) => {
+          const hay = `${row.name} ${row.city} ${row.state} ${row.country}`.toLowerCase()
+          return !q || hay.includes(q)
+        })
+        if (!shown.length) {
+          const empty = document.createElement('p')
+          empty.className = 'note'
+          empty.textContent = rows.length ? 'No places match that search.' : 'No places yet.'
+          list.append(empty)
+          return
+        }
+        for (const row of shown) {
+          const card = document.createElement('article')
+          card.className = 'place'
+          const copy = document.createElement('div')
+          const title = document.createElement('strong')
+          title.textContent = row.name
+          const meta = document.createElement('div')
+          meta.className = 'meta'
+          const where = [row.city, row.state, row.country].filter(Boolean).join(', ')
+          meta.textContent = where
+          const status = document.createElement('div')
+          status.className = 'status'
+          status.textContent = row.map_label
+          copy.append(title, meta, status)
+          const button = document.createElement('button')
+          button.type = 'button'
+          button.textContent = 'Edit'
+          button.addEventListener('click', () => {
+            fill(row)
+            show('editor')
+            say('')
+          })
+          card.append(copy, button)
+          list.append(card)
+        }
+      }
+
+      async function loadPlaces() {
+        const data = await api('/api/locations')
+        rows = data.locations
+        draw()
+      }
+
+      async function loadPeople() {
+        const data = await api('/api/editors')
+        const box = document.querySelector('#person-list')
+        box.replaceChildren()
+        for (const person of data.editors) {
+          const card = document.createElement('article')
+          card.className = 'place'
+          const name = document.createElement('div')
+          name.textContent = person.email
+          const button = document.createElement('button')
+          button.type = 'button'
+          button.textContent = 'Remove'
+          button.addEventListener('click', async () => {
+            try {
+              await api('/api/editors?email=' + encodeURIComponent(person.email), { method: 'DELETE' })
+              say(person.email + ' can no longer edit.')
+              await loadPeople()
+            } catch (err) {
+              say(err.message)
+            }
+          })
+          card.append(name, button)
+          box.append(card)
+        }
+      }
+
+      document.querySelector('#tab-places').addEventListener('click', () => { show('places'); say('') })
+      document.querySelector('#tab-people').addEventListener('click', async () => {
+        show('people')
+        say('')
+        try { await loadPeople() } catch (err) { say(err.message) }
+      })
+      document.querySelector('#filter').addEventListener('input', draw)
+      document.querySelector('#add').addEventListener('click', () => { fill(null); show('editor'); say('') })
+      document.querySelector('#back').addEventListener('click', () => { show('places'); say('') })
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault()
+        try {
+          const payload = bodyFromForm()
+          const saved = currentId
+            ? await api('/api/locations/' + encodeURIComponent(currentId), { method: 'PUT', body: JSON.stringify(payload) })
+            : await api('/api/locations', { method: 'POST', body: JSON.stringify(payload) })
+          say(saved.location.map_label === 'On the map'
+            ? 'Saved. This place is on the map.'
+            : 'Saved. ' + saved.location.map_label + '.')
+          await loadPlaces()
+          fill(saved.location)
+        } catch (err) {
+          say(err.message)
+        }
+      })
+
+      document.querySelector('#lookup').addEventListener('click', async () => {
+        try {
+          const data = bodyFromForm()
+          const place = await api('/api/geocode', { method: 'POST', body: JSON.stringify(data) })
+          form.lat.value = place.lat
+          form.lng.value = place.lng
+          say('Found ' + place.label + '. Check the coordinates, then save.')
+        } catch (err) {
+          say(err.message)
+        }
+      })
+
+      async function act(kind) {
+        if (!currentId) {
+          say('Save the place first.')
+          return
+        }
+        try {
+          const saved = await api('/api/locations/' + encodeURIComponent(currentId) + '/' + kind, { method: 'POST' })
+          await loadPlaces()
+          fill(saved.location)
+          say(saved.location.map_label === 'On the map'
+            ? 'This place is on the map.'
+            : saved.location.map_label + '.')
+        } catch (err) {
+          say(err.message)
+        }
+      }
+      document.querySelector('#approve').addEventListener('click', () => act('approve'))
+      document.querySelector('#hide').addEventListener('click', () => act('hide'))
+
+      document.querySelector('#person-form').addEventListener('submit', async (event) => {
+        event.preventDefault()
+        const email = new FormData(event.target).get('email')
+        try {
+          await api('/api/editors', { method: 'POST', body: JSON.stringify({ email }) })
+          event.target.reset()
+          say('Added. They can sign in with that email.')
+          await loadPeople()
+        } catch (err) {
+          say(err.message)
+        }
+      })
+
+      api('/api/me').then((me) => {
+        document.querySelector('#who').textContent = 'Signed in as ' + me.email
+        return loadPlaces()
+      }).catch((err) => {
+        document.querySelector('#who').textContent = 'Not signed in'
+        say(err.message)
+      })
+    </script>
+  </body>
+</html>

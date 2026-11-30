@@ -265,3 +265,11 @@ node scripts/publish-approved.mjs --write
 Outstanding inputs only Candice can read off the live Shopify page: page URL, section order, and the real form `id` / `name` / `action` values. Do not guess them.
 
 Gordon unblocked this repo. Remaining site work is Candice’s to execute.
+
+## 9. Location editor
+
+Sales edit places in a web form instead of the Google Sheet. Each person has their own email login. Unpublished rows and internal notes stay off the public map. The public gate is unchanged.
+
+The live finder and the embed keep using `public/locations.json` until `public/feed-source.json` has the editor URL. After that one change is on `main`, later edits show up on the next page load. The iframe code does not change. The sheet is left in place and is not the live source after the switch.
+
+Candice does the one-time Cloudflare setup in [`EDITORS.md`](EDITORS.md). Gordon and sales do not deploy anything to add, hide, or approve a place.

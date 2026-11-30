@@ -1,5 +1,6 @@
 import type { LocationRecord } from '../types'
 import { publicFile } from '../publicFile'
+import { chooseFeedUrl } from './feedSource'
 import { isPublicQualified, parseCsv, parseRow } from './parse'
 
 const LOCAL_FEED = 'locations.json'
@@ -56,13 +57,29 @@ export function interpretFeedLoad(input: {
 /**
  * Load public-qualified try-spots from one URL.
  *
- * Uses `VITE_LOCATIONS_URL` when set, otherwise the committed
- * `public/locations.json`. A failed or empty remote feed stays empty and
- * reports a status. It does not revive the bundled snapshot.
+ * Uses `VITE_LOCATIONS_URL` when set, otherwise an https URL in
+ * `public/feed-source.json`, otherwise the committed `public/locations.json`.
+ * A failed or empty remote feed stays empty and reports a status.
+ * It does not revive the bundled snapshot.
  */
-export async function loadLocations(): Promise<FeedLoad> {
+export async function loadLocations(fetchImpl: typeof fetch = fetch): Promise<FeedLoad> {
   const bundled = publicFile(LOCAL_FEED)
-  return loadLocationsFrom(resolveLocationsUrl(), bundled)
+  const envUrl = import.meta.env.VITE_LOCATIONS_URL?.trim() ?? ''
+  let feedSourceUrl = ''
+  if (!envUrl) {
+    try {
+      const res = await fetchImpl(publicFile('feed-source.json'), { cache: 'no-cache' })
+      if (res.ok) {
+        const data = (await res.json()) as { url?: unknown }
+        feedSourceUrl = typeof data?.url === 'string' ? data.url : ''
+      }
+    } catch {
+      feedSourceUrl = ''
+    }
+  }
+  const chosen = chooseFeedUrl({ envUrl, feedSourceUrl, bundled })
+  const primary = /^https?:\/\//i.test(chosen) || chosen === bundled ? chosen : publicFile(chosen)
+  return loadLocationsFrom(primary, bundled, fetchImpl)
 }
 
 export async function loadLocationsFrom(
@@ -143,9 +160,3 @@ function extractJsonRows(payload: unknown): Record<string, unknown>[] {
   throw new Error('Locations JSON must be an array or { locations: [...] }')
 }
 
-function resolveLocationsUrl(): string {
-  const configured = import.meta.env.VITE_LOCATIONS_URL?.trim()
-  if (!configured) return publicFile(LOCAL_FEED)
-  if (/^[a-z][a-z0-9+.-]*:/i.test(configured)) return configured
-  return publicFile(configured)
-}

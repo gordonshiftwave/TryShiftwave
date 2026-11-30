@@ -31,3 +31,9 @@ dist-ssr
 ops/staging.json
 ops/*.local.csv
 ops/*.local.json
+
+# Location editor local database, dev sign-in, and the private sheet export.
+editor/.wrangler
+editor/.dev.vars
+editor/.seed.sql
+data/sheet
